@@ -1,0 +1,75 @@
+import reflex as rx
+from app.states.seccion_state import SeccionState, StudentReportData
+from app.states.student_state import SubjectData, ChartData
+from typing import Dict, List
+
+# =============================================================================
+# Componentes de Renderizado de Boletín para BACHILLERATO
+# =============================================================================
+
+def get_qualitative_grade(score: rx.Var[str] | str) -> rx.Var[str]:
+    """Convierte una calificación numérica en una descripción cualitativa."""
+    score_int = rx.Var.create(score).to(int)
+    return rx.cond(
+        (rx.Var.create(score).to_string() == "") | (rx.Var.create(score).to_string() == "N/A"),
+        "-",
+        rx.cond(
+            (score_int >= 1) & (score_int <= 9), "INSUFICIENTE",
+            rx.cond(
+                (score_int >= 10) & (score_int <= 12), "ACEPTABLE",
+                rx.cond(
+                    (score_int >= 13) & (score_int <= 14), "SUFICIENTE",
+                    rx.cond(
+                        (score_int >= 15) & (score_int <= 17), "DISTINGUIDO",
+                        rx.cond(
+                            (score_int >= 18) & (score_int <= 20), "SOBRESALIENTE",
+                            "-"
+                        ),
+                    ),
+                ),
+            ),
+        )
+    )
+
+def render_highschool_boletin(student: rx.Var[StudentReportData]) -> rx.Component:
+    """Renderiza el boletín de bachillerato para un estudiante."""
+
+    def academic_summary_row(subject: SubjectData) -> rx.Component:
+        return rx.fragment(
+            rx.el.td(rx.text(rx.cond(subject["m1"] == "N/A", "-", subject["m1"])), class_name="py-1.5 px-2 text-center text-[10px] break-words"),
+            rx.el.td(rx.text(rx.cond(subject["m2"] == "N/A", "-", subject["m2"])), class_name="py-1.5 px-2 text-center text-[10px] break-words"),
+            rx.el.td(rx.text(rx.cond(subject["m3"] == "N/A", "-", subject["m3"])), class_name="py-1.5 px-2 text-center text-[10px] break-words"),
+        )
+
+    def subject_report_row(subject: SubjectData, index: int) -> rx.Component:
+        return rx.el.tr(
+            rx.el.td(rx.text(f"{index + 1}"), class_name="py-1.5 px-2 text-center text-[10px] font-medium"),
+            rx.el.td(rx.text(subject["name"]), class_name="py-1.5 px-2 text-left text-[10px] font-medium break-words max-w-[110px]"),
+            rx.el.td(rx.text(get_qualitative_grade(subject[f"m{student['current_moment']}"])), class_name="py-1.5 px-1 text-center text-[9px] font-semibold"),
+            rx.el.td(rx.text(rx.cond(subject[f"m{student['current_moment']}"] == "N/A", "-", subject[f"m{student['current_moment']}"])), class_name="py-1.5 px-2 text-center text-[10px] font-bold break-words"),
+            academic_summary_row(subject),
+        )
+
+    def general_average_row() -> rx.Component:
+        return rx.el.tr(
+            rx.el.td(" ", class_name="py-1.5 px-2 text-center text-[10px] font-bold"),
+            rx.el.td("PROMEDIO GENERAL", class_name="py-1.5 px-2 text-left text-[10px] font-bold uppercase"),
+            rx.el.td(rx.text(get_qualitative_grade(student["general_average"])), class_name="py-1.5 px-1 text-center text-[9px] font-bold"),
+            rx.el.td(rx.text(student["general_average"]), class_name="py-1.5 px-2 text-center text-[10px] font-bold"),
+            rx.el.td("-", class_name="py-1.5 px-2 text-center text-[10px] font-bold text-gray-500"),
+            rx.el.td(rx.text(" "), class_name="py-1.5 px-2"),
+            rx.el.td(rx.text(" "), class_name="py-1.5 px-2"),
+            class_name="bg-gray-100 border-t-2 border-b-2 border-gray-800",
+        )
+
+    left_column = rx.el.div(
+        rx.el.div(
+            rx.image(src="/logo.png", width="55px", class_name="mx-auto mb-2"),
+            rx.el.h1("U.E.P.Arq. Bilingüe \"Pbro. Ender E. Ávila\"", class_name="text-lg font-bold text-gray-900 uppercase text-center tracking-wide leading-tight"),
+            rx.el.p("Educación Primaria y Media General", class_name="text-[11px] text-gray-600 text-center uppercase mt-1"),
+            class_name="mb-3 border-b-2 border-gray-800 pb-2",
+        ),
+        rx.el.div(
+            rx.el.div(rx.el.span("Estudiante:", class_name="text-[10px] text-gray-500 mr-1"), rx.el.span(student["full_name"], class_name="uppercase text-xs font-bold text-gray-800"), class_name="flex items-center"),
+            rx.el.div(rx.el.span("Cédula:", class_name="text-[10px] text-gray-500 mr-1"), rx.el.span(student["cedula"], class_name="uppercase text-xs font-bold text-gray-800"), class_name="flex items-center"),
+            rx.el.div(rx.el.span("Curso:", class_name="text-[10px] text-gray-500 mr-1"), rx.el.span(f'{student["grade_level"]} \"{student["section"]}\

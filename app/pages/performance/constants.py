@@ -1,0 +1,128 @@
+import unicodedata
+
+
+def normalize_string(s: str) -> str:
+    """Normalize string to uppercase, remove accents and special chars."""
+    if not isinstance(s, str):
+        return ""
+    s = unicodedata.normalize("NFKD", s).encode("ASCII", "ignore").decode("utf-8")
+    return s.upper().strip()
+
+
+SUBJECT_MAPPING = {
+    "CASTELLANO": "LL",
+    "LENGUA Y LITERATURA": "LL",
+    "INGLES": "ID",
+    "IDIOMAS": "ID",
+    "MATEMATICA": "MAT",
+    "MATEMATICAS": "MAT",
+    "EDUCACION FISICA": "EF",
+    "ARTE Y PATRIMONIO": "AP",
+    "BIOLOGIA": "BAT",
+    "CIENCIAS BIOLOGICAS": "BAT",
+    "BIOLOGIA, AMBIENTE Y TECNOLOGIA": "BAT",
+    "GEOGRAFIA, HISTORIA Y CIUDADANIA": "GHC",
+    "GHC": "GHC",
+    "ORIENTACION Y CONVIVENCIA": "OV",
+    "ORIENTACION VOCACIONAL": "OV",
+    "GRUPO DE CREACION, PARTICIPACION Y PRODUCCION": "GCPR",
+    "GRUPOS DE CREACION, PARTICIPACION Y RECREACION": "GCPR",
+    "G.C.P.R.": "GCPR",
+    "CRP": "GCPR",
+    "WAYUUNAIKI": "WAY",
+    "EDUCACION EN VALORES": "EV",
+    "VALORES": "EV",
+    "RELIGION": "EV",
+    "FISICA": "FIS",
+    "QUIMICA": "QUI",
+    "FORMACION PARA LA SOBERANIA NACIONAL": "FSN",
+    "INSTRUCCION PREMILITAR": "FSN",
+    "CIENCIAS DE LA TIERRA": "CT",
+}
+SUBJECT_NAMES = {
+    "LL": "Castellano",
+    "ID": "Inglés",
+    "MAT": "Matemática",
+    "EF": "Educación Física",
+    "AP": "Arte y Patrimonio",
+    "BAT": "Biología",
+    "GHC": "GHC",
+    "OV": "Orientación",
+    "GCPR": "Grupos de Interés",
+    "WAY": "Wayuunaiki",
+    "EV": "Valores",
+    "FIS": "Física",
+    "QUI": "Química",
+    "FSN": "Soberanía Nacional",
+    "CT": "Ciencias de la Tierra",
+}
+GRADE_SUBJECTS = {
+    "7": ["LL", "ID", "MAT", "EF", "AP", "BAT", "GHC", "OV", "GCPR", "WAY", "EV"],
+    "8": ["LL", "ID", "MAT", "EF", "AP", "BAT", "GHC", "OV", "GCPR", "WAY", "EV"],
+    "9": ["LL", "ID", "MAT", "EF", "AP", "BAT", "GHC", "OV", "GCPR", "WAY", "EV"],
+    "10": ["LL", "ID", "MAT", "EF", "AP", "BAT", "GHC", "OV", "GCPR", "WAY", "EV"],
+    "11": [
+        "LL",
+        "ID",
+        "MAT",
+        "EF",
+        "BAT",
+        "GHC",
+        "OV",
+        "GCPR",
+        "WAY",
+        "EV",
+        "FIS",
+        "QUI",
+    ],
+    "12": [
+        "LL",
+        "ID",
+        "MAT",
+        "EF",
+        "BAT",
+        "GHC",
+        "OV",
+        "GCPR",
+        "WAY",
+        "EV",
+        "FIS",
+        "QUI",
+        "FSN",
+    ],
+    "13": [
+        "LL",
+        "ID",
+        "MAT",
+        "EF",
+        "BAT",
+        "GHC",
+        "OV",
+        "GCPR",
+        "WAY",
+        "EV",
+        "FIS",
+        "QUI",
+        "FSN",
+        "CT",
+    ],
+}
+SUBJECTS_INITIAL = [
+    "Formación Personal, Social y Comunicación",
+    "Relación con otros Componentes del Ambiente",
+    "Educación En Valores",
+    "Wayuunaiki",
+    "Inglés",
+    "Educación Física",
+]
+SUBJECTS_PRIMARY = [
+    "Matematica",
+    "Ambiente, Ciencia y Tecnología",
+    "Ciencias Sociales y Arte",
+    "Lengua, Comunicación y Literatura",
+    "Identidad y Orientación",
+    "Educación En Valores",
+    "Wayuunaiki",
+    "Inglés",
+    "Educación Física",
+]

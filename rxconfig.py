@@ -1,0 +1,4 @@
+import reflex as rx
+
+# Reflex app configuration.
+config = rx.Config(app_name="app", plugins=[rx.plugins.TailwindV3Plugin()])
